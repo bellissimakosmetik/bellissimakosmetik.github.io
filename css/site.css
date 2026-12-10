@@ -1827,9 +1827,8 @@ html.dark .category-benefits li strong {
 }
 
 .offer-detail__intro .offer-detail__title {
-    overflow: hidden;
     font-size: clamp(1rem, 5cqi, 3rem);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .offer-detail__categories {
@@ -1922,6 +1921,7 @@ html.dark .category-benefits li strong {
 .offer-detail__price li {
     min-width: 0;
     padding-right: 0.5rem;
+    white-space: nowrap;
 }
 
 .offer-detail__price--long ul {
@@ -2132,6 +2132,25 @@ html.dark .offer-detail__notice--soft {
 }
 
 @media (max-width: 767px) {
+    .offer-detail__hero {
+        gap: 1.5rem;
+        padding: 1rem 1rem 2rem;
+    }
+
+    .offer-detail__intro {
+        width: 100%;
+        max-width: none;
+    }
+
+    .offer-detail__intro .offer-detail__title {
+        font-size: clamp(1.5rem, 8cqi, 2rem);
+        line-height: 1.15;
+    }
+
+    .offer-detail__notice.offer-detail__price-callout {
+        margin-top: 1.5rem;
+    }
+
     .offer-detail__facts--long-prices {
         grid-template-columns: minmax(0, 1fr);
         row-gap: 1.25rem;
@@ -2146,6 +2165,16 @@ html.dark .offer-detail__notice--soft {
         grid-auto-columns: auto;
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;
+        padding-left: 0.9rem;
+        font-size: clamp(0.68rem, 3.2vw, 0.85rem);
+    }
+
+    .offer-detail__price--long ul {
+        font-size: clamp(0.65rem, 3vw, 0.75rem);
+    }
+
+    .offer-detail__price li {
+        padding-right: 0;
     }
 }
 
