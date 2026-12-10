@@ -581,14 +581,41 @@ html.dark .content-page__visual--about {
     background: rgb(255 255 255 / 9%);
 }
 
-.site-footer__copyright {
+.site-footer__bottom {
     width: 100%;
-    margin: 0;
     border-top: 1px solid rgb(255 255 255 / 13%);
     padding-top: 1rem;
+}
+
+.site-footer__copyright {
+    margin: 0;
     color: #b8c5b7;
     font-family: "Lato", Arial, sans-serif;
     font-size: 0.76rem;
+}
+
+.site-footer__credit {
+    margin: 0.5rem 0 0;
+    color: #c5d0c3;
+    font-family: "Lato", Arial, sans-serif;
+    font-size: 0.76rem;
+    text-align: center;
+}
+
+.site-footer__heart {
+    color: #91b783;
+}
+
+.site-footer__credit a {
+    color: #e1e8df;
+    text-decoration: none;
+    text-underline-offset: 0.15em;
+}
+
+.site-footer__credit a:hover,
+.site-footer__credit a:focus-visible {
+    color: #c7d8bd;
+    text-decoration: underline;
 }
 
 @media (min-width: 768px) {
@@ -639,9 +666,25 @@ html.dark .content-page__visual--about {
         justify-content: flex-end;
     }
 
-    .site-footer__copyright {
+    .site-footer__bottom {
+        display: grid;
         grid-column: 1 / -1;
-        text-align: center;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+    }
+
+    .site-footer__copyright {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: center;
+    }
+
+    .site-footer__credit {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        margin: 0;
+        text-align: left;
     }
 }
 
