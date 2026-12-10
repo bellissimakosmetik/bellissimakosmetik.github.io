@@ -2192,3 +2192,68 @@ html.dark .offer-detail__notice--soft {
         transition: none;
     }
 }
+
+/* Local SVG icons and progressive navigation */
+.fa-solid,.fa-regular,.fa-brands {display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.125em;background:currentColor;mask:var(--site-icon) center/contain no-repeat;-webkit-mask:var(--site-icon) center/contain no-repeat;}
+.fa-location-dot { --site-icon: url("/icons/location-dot.svg"); }
+.fa-phone { --site-icon: url("/icons/phone.svg"); }
+.fa-clock { --site-icon: url("/icons/clock.svg"); }
+.fa-arrow-left { --site-icon: url("/icons/arrow-left.svg"); }
+.fa-circle-info { --site-icon: url("/icons/circle-info.svg"); }
+.fa-heart { --site-icon: url("/icons/heart.svg"); }
+.fa-tag { --site-icon: url("/icons/tag.svg"); }
+.fa-instagram { --site-icon: url("/icons/instagram.svg"); }
+.fa-wind { --site-icon: url("/icons/wind.svg"); }
+.fa-brain { --site-icon: url("/icons/brain.svg"); }
+.fa-hand-sparkles { --site-icon: url("/icons/hand-sparkles.svg"); }
+.fa-leaf { --site-icon: url("/icons/leaf.svg"); }
+.fa-map-marker-alt { --site-icon: url("/icons/location-dot.svg"); }
+[hidden] {display:none !important;}
+@media (max-width:767px) {
+  html:not(.nav-enhanced) .site-header__inner {flex-wrap:wrap;}
+  html:not(.nav-enhanced) .site-menu-toggle {display:none;}
+  html:not(.nav-enhanced) .site-nav {display:flex;position:static;width:100%;}
+}
+.site-pagination {display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;padding:1rem;}
+.site-pagination a,.site-pagination span {display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:.5rem .85rem;border:1px solid #d5ded1;border-radius:.55rem;color:#315b47;}
+.site-pagination [aria-current] {background:#315b47;color:white;}
+.site-pagination a:focus-visible {outline:2px solid #315b47;outline-offset:3px;}
+.home-hero__visual {min-width:0;}
+.content-page__body,.offer-detail__body {overflow-wrap:anywhere;}
+html {scroll-padding-top:6rem;}
+.offer-detail__description.prose ul li::before {content:"";width:.8em;height:.8em;top:.42em;background:currentColor;mask:url("/icons/leaf.svg") center/contain no-repeat;-webkit-mask:url("/icons/leaf.svg") center/contain no-repeat;}
+
+.content-page__body--datenschutz h2,.content-page__body--impressum > h2 {margin:1.75rem 0 .55rem;font:400 1.4rem Georgia,serif;color:#315b47;}
+.content-page__body--datenschutz a,.content-page__body--impressum a {color:#315b47;text-decoration:underline;}
+.content-page__body--datenschutz p,.content-page__body--impressum p {margin:.65rem 0;}
+
+/* Homepage review profile (manual, dated snapshot; no third-party widget). */
+.home-reviews {max-width:80rem;margin:clamp(2rem,4vw,3.75rem) auto;padding:0 1rem;}
+.home-reviews__inner {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:clamp(1rem,3vw,2.5rem);padding:clamp(1.25rem,3vw,2.5rem);border:1px solid #dfe6dc;border-radius:1rem;background:#f7f8f4;box-shadow:0 10px 32px rgb(34 53 43 / 5%);}
+.home-reviews__title {margin:.3rem 0 .7rem;font:400 clamp(1.65rem,3.2vw,2.15rem)/1.2 Georgia,"Times New Roman",serif;color:#315b47;}
+.home-reviews__description {margin:0;color:#526258;font:400 1rem/1.65 "Lato",Arial,sans-serif;max-width:35rem;}
+.home-reviews__rating {min-width:0;display:grid;gap:.45rem;justify-items:center;text-align:center;padding:1.2rem;background:#fff;border:1px solid #e3e7df;border-radius:.75rem;}
+.home-reviews__source {font:700 .85rem/1.4 "Lato",Arial,sans-serif;color:#526258;letter-spacing:.025em;}
+.home-reviews__scoreline {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.6rem;}
+.home-reviews__score {font:400 2.45rem/1 Georgia,"Times New Roman",serif;color:#315b47;font-variant-numeric:tabular-nums;}
+.home-reviews__stars {font-size:1.3rem;letter-spacing:.09em;color:#946d24;line-height:1.5;}
+.home-reviews__count {font:600 .92rem/1.4 "Lato",Arial,sans-serif;color:#526258;}
+.home-reviews__date {color:#626b62;font-size:.73rem;line-height:1.4;}
+.home-reviews__link {margin-top:.25rem;max-width:100%;text-align:center;white-space:normal;}
+@media (max-width:767px) {.home-reviews__inner {grid-template-columns:minmax(0,1fr);}.home-reviews__rating {padding:1rem .75rem;}.home-reviews__link {width:100%;justify-content:center;}}
+
+/* The footer is the final visible page element; short pages still fill the viewport. */
+html,body {margin:0;padding:0;}
+body {min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+body > .site-header,body > .site-footer {flex:0 0 auto;}
+body > .site-footer {margin-top:auto;}
+body > main,#preview-content > main {min-width:0;}
+body > script {display:none !important;}
+
+/* Keep long treatment price lists within narrow two-column detail layouts. */
+@container (max-width:430px) {
+    .offer-detail__facts--long-prices {grid-template-columns:minmax(0,1fr);row-gap:1rem;}
+    .offer-detail__facts--long-prices .offer-detail__fact--price {grid-column:1;}
+    .offer-detail__price ul {grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;}
+    .offer-detail__price li,.offer-detail__price--long li {white-space:normal;overflow-wrap:anywhere;}
+}
