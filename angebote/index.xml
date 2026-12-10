@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Angebotes on Bellissima</title>
+    <title>Angebote on Bellissima</title>
     <link>https://bellissima-rastatt.de/angebote/</link>
-    <description>Recent content in Angebotes on Bellissima</description>
+    <description>Recent content in Angebote on Bellissima</description>
     <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Sun, 19 May 2024 10:00:00 +0800</lastBuildDate><atom:link href="https://bellissima-rastatt.de/angebote/index.xml" rel="self" type="application/rss+xml" />
+    <language>de-DE</language><atom:link href="https://bellissima-rastatt.de/angebote/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Augen</title>
       <link>https://bellissima-rastatt.de/angebote/permanent-make-up/permanent-makeup-augen/</link>
       <pubDate>Sun, 19 May 2024 10:00:00 +0800</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/permanent-make-up/permanent-makeup-augen/</guid>
-      <description>Lassen Sie Ihre Augen erstrahlen mit unserem Permanent Make-Up für Augen. Wir bieten professionelle Techniken wie oberen und unteren Lidstrich sowie Wimpernkranzverdichtung, um Ihre Augen dauerhaft zu betonen. Bei Bellissima Kosmetik sorgen wir dafür, dass Ihre Augen stets perfekt in Szene gesetzt sind. </description>
+      <description>Lassen Sie Ihre Augen mit unserem Permanent Make-up für die Augen erstrahlen. Wir bieten professionelle Techniken wie oberen und unteren Lidstrich sowie Wimpernkranzverdichtung, um Ihre Augen dauerhaft zu betonen. Bei Bellissima Kosmetik sorgen wir dafür, dass Ihre Augen stets perfekt in Szene gesetzt sind. </description>
     </item>
     
     <item>
@@ -22,7 +21,7 @@
       <pubDate>Sun, 19 May 2024 10:00:00 +0800</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/beauty-and-more/augenbrauen/</guid>
-      <description>Perfekt geformte Augenbrauen geben Ihrem Gesicht den idealen Rahmen. Bei Bellissima Kosmetik bieten wir professionelle Services zur Neuformung, Nachzupfen und Färben Ihrer Augenbrauen. Gönnen Sie sich einen gepflegten Look und betonen Sie Ihre natürliche Schönheit. </description>
+      <description>Perfekt geformte Augenbrauen geben Ihrem Gesicht den idealen Rahmen. Bei Bellissima Kosmetik bieten wir professionelle Services zur Neuformung, zum Nachzupfen und zum Färben Ihrer Augenbrauen. Gönnen Sie sich einen gepflegten Look und betonen Sie Ihre natürliche Schönheit. </description>
     </item>
     
     <item>
@@ -31,7 +30,7 @@
       <pubDate>Sun, 19 May 2024 10:00:00 +0800</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/permanent-make-up/permanent-makeup-augenbrauen/</guid>
-      <description>Perfekt geformte Augenbrauen geben Ihrem Gesicht den idealen Rahmen. Bei Bellissima Kosmetik bieten wir verschiedene Techniken des Permanent Make-Ups, um Ihre Augenbrauen dauerhaft zu verschönern. Wählen Sie zwischen der Härchen-Technik, pudriger Technik oder lassen Sie Fremdarbeit korrigieren. </description>
+      <description>Perfekt geformte Augenbrauen geben Ihrem Gesicht den idealen Rahmen. Bei Bellissima Kosmetik bieten wir verschiedene Techniken des Permanent Make-ups, um Ihre Augenbrauen dauerhaft zu verschönern. Wählen Sie zwischen der Härchen-Technik, der pudrigen Technik oder lassen Sie Fremdarbeit korrigieren. </description>
     </item>
     
     <item>
@@ -40,16 +39,16 @@
       <pubDate>Sun, 19 May 2024 10:00:00 +0800</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/japanese-head-spa/head-spa-harmony/</guid>
-      <description>Behandlung mit Scalp Analyse, Shampoo, Peeling, Haar Maske, Haar Dampf-Sauna, Kopf-, Nacken- und Dekolleté-Massage, Conditioner und abschließendem Haare trocknen.</description>
+      <description>Behandlung mit Kopfhaut-Analyse, Shampoo, Peeling, Haarmaske, Dampfsauna, Kopf-, Nacken- und Dekolleté-Massage, Conditioner und anschließendem Trocknen der Haare.</description>
     </item>
     
     <item>
-      <title>Make-Up</title>
+      <title>Make-up</title>
       <link>https://bellissima-rastatt.de/angebote/beauty-and-more/makeup/</link>
       <pubDate>Sun, 19 May 2024 10:00:00 +0800</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/beauty-and-more/makeup/</guid>
-      <description>Lassen Sie sich von unseren professionellen Make-Up-Services bei Bellissima Kosmetik verwöhnen. Ob für den Alltag, einen besonderen Abend oder Ihren Hochzeitstag – wir bieten das passende Make-Up für jede Gelegenheit. </description>
+      <description>Lassen Sie sich von unseren professionellen Make-up-Angeboten bei Bellissima Kosmetik verwöhnen. Ob für den Alltag, einen besonderen Abend oder Ihren Hochzeitstag – wir bieten das passende Make-up für jede Gelegenheit. </description>
     </item>
     
     <item>
@@ -67,15 +66,15 @@
       <pubDate>Sat, 18 May 2024 11:10:36 +0800</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/japanese-head-spa/head-spa-beauty/</guid>
-      <description>Umfangreiche Behandlung mit Scalp Analyse, Shampoo, Peeling, Haar Maske, Haar Dampf-Sauna, Gesichts Behandlung (Reinigung, Peeling, Maske, Wirkstoffampulle, Tagespflege), Kopf-, Gesicht-, Nacken- und Dekolleté-Massage, Conditioner und abschließendem Haare trocknen.</description>
+      <description>Umfangreiche Behandlung mit Kopfhaut-Analyse, Shampoo, Peeling, Haarmaske, Dampfsauna, Gesichtsbehandlung (Reinigung, Peeling, Maske, Wirkstoffampulle und Tagespflege), Kopf-, Gesichts-, Nacken- und Dekolleté-Massage, Conditioner und anschließendem Trocknen der Haare.</description>
     </item>
     
     <item>
-      <title>Depilation Warmwachs</title>
-      <link>https://bellissima-rastatt.de/angebote/enthaarung/depilation-warmwachs/</link>
+      <title>Warmwachs-Depilation</title>
+      <link>https://bellissima-rastatt.de/angebote/haar-entfernung/depilation-warmwachs/</link>
       <pubDate>Sat, 18 Jun 2022 11:10:36 +0800</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/enthaarung/depilation-warmwachs/</guid>
+      <guid>https://bellissima-rastatt.de/angebote/haar-entfernung/depilation-warmwachs/</guid>
       <description>Bei Bellissima Kosmetik bieten wir professionelle Warmwachs-Depilation an, die Ihre Haut glatt und erfrischt hinterlässt. Wir verwenden hochwertiges Warmwachs, um eine effektive und sanfte Haarentfernung zu gewährleisten, die für alle Hauttypen geeignet ist.</description>
     </item>
     
@@ -85,25 +84,25 @@
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/apparative-behandlungen/bb-glow/</guid>
-      <description>Bei BB Glow Treatment wird mittels eines Derma-Pens (Microneedling) sanft Farbe unter die Haut gebracht die den Teint strahlen lässt und die Poren minimiert.</description>
+      <description>Bei der BB-Glow-Behandlung wird mittels eines Derma-Pens (Microneedling) sanft Farbe unter die Haut gebracht, die den Teint strahlen lässt und die Poren minimiert.</description>
     </item>
     
     <item>
       <title>Dauerhafte Haarentfernung</title>
-      <link>https://bellissima-rastatt.de/angebote/enthaarung/dauerhafte-haarentfernung/</link>
+      <link>https://bellissima-rastatt.de/angebote/haar-entfernung/dauerhafte-haarentfernung/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/enthaarung/dauerhafte-haarentfernung/</guid>
-      <description>Bei Bellissima Kosmetik bieten wir eine professionelle dauerhafte Haarentfernung mit IPL (Intensiv Pulsierendes Licht) an, die Ihnen hilft, unerwünschte Haare langfristig zu entfernen. Wirverwenden modernste IPL-Technologie, um eine effektive und schonende Haarentfernung zu gewährleisten, die für alle Hauttypen geeignet ist.</description>
+      <guid>https://bellissima-rastatt.de/angebote/haar-entfernung/dauerhafte-haarentfernung/</guid>
+      <description>Bei Bellissima Kosmetik bieten wir eine professionelle dauerhafte Haarentfernung mit IPL (intensives gepulstes Licht) an, die Ihnen hilft, unerwünschte Haare langfristig zu entfernen. Wir verwenden modernste IPL-Technologie, um eine effektive und schonende Haarentfernung zu gewährleisten, die für alle Hauttypen geeignet ist.</description>
     </item>
     
     <item>
       <title>Essential Detox</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/essential-detox/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/essential-detox/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/essential-detox/</guid>
-      <description>Umfasst Reinigung, Tonisieren, Peeling, Bedampfen,Massage, Maske und Tagespflege</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/essential-detox/</guid>
+      <description>Umfasst Reinigung, Tonisieren, Peeling, Bedampfen, Massage, Maske und Tagespflege</description>
     </item>
     
     <item>
@@ -116,16 +115,16 @@
     </item>
     
     <item>
-      <title>Fruchtsäure Peeling</title>
-      <link>https://bellissima-rastatt.de/angebote/green-peel-behandlungen/frucht-saeure-peeling/</link>
+      <title>Fruchtsäure-Peeling</title>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/frucht-saeure-peeling/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/green-peel-behandlungen/frucht-saeure-peeling/</guid>
-      <description>Simildiet-Professional Peelings Sind dermatologische Behandlungen, die auf der Fähigkeit der Haut basieren, sich nach Zerstörungen seiner äußeren Schichten zu regenerieren (mehr oder weniger stark).</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/frucht-saeure-peeling/</guid>
+      <description>Simildiet-Professional-Peelings sind dermatologische Behandlungen, die auf der Fähigkeit der Haut beruhen, sich nach einer mehr oder weniger starken Schädigung ihrer äußeren Schichten zu regenerieren.</description>
     </item>
     
     <item>
-      <title>Gesichts- Hals &amp; Dekolleté Massage</title>
+      <title>Gesichts-, Hals- und Dekolleté-Massage</title>
       <link>https://bellissima-rastatt.de/angebote/beauty-and-more/massage/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
@@ -139,7 +138,7 @@
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/green-peel-behandlungen/classic/</guid>
-      <description>&lt;strong&gt;Ziel:&lt;/strong&gt; Erneuerung der Haut &lt;br&gt; &lt;strong&gt;Für:&lt;/strong&gt; Starke Unreinheiten Großporige, seborrhoische Haut Narben, unebene Haut Feine bis tiefe Falten Dehnungsstreifen Pigmentstörungen</description>
+      <description>&lt;strong&gt;Ziel:&lt;/strong&gt; Erneuerung der Haut&lt;br&gt;&lt;strong&gt;Geeignet bei:&lt;/strong&gt; starken Unreinheiten, großporiger und seborrhoischer Haut, Narben, unebener Haut, feinen bis tiefen Falten, Dehnungsstreifen und Pigmentstörungen</description>
     </item>
     
     <item>
@@ -148,52 +147,52 @@
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/green-peel-behandlungen/energy/</guid>
-      <description>&lt;strong&gt;Ziel:&lt;/strong&gt; Durchblutungsaktivierung bei blasser,unebener,sonnenverwöhnter Haut ,auch bei erstlinien und Fältchen</description>
+      <description>&lt;strong&gt;Ziel:&lt;/strong&gt; Aktivierung der Durchblutung bei blasser, unebener und sonnenverwöhnter Haut sowie bei ersten Linien und Fältchen.</description>
     </item>
     
     <item>
-      <title>Green Peel Fresh-up</title>
+      <title>Green Peel Fresh-Up</title>
       <link>https://bellissima-rastatt.de/angebote/green-peel-behandlungen/fresh-up/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/green-peel-behandlungen/fresh-up/</guid>
-      <description>&lt;strong&gt;Ziel:&lt;/strong&gt; Erfrischung und Erholung der Haut. Durchblutung wird stimuliert. Für müde Haut</description>
+      <description>&lt;strong&gt;Ziel:&lt;/strong&gt; Erfrischung und Erholung der Haut sowie Anregung der Durchblutung. Für müde Haut.</description>
     </item>
     
     <item>
-      <title>Hautverjüngung Mit IPL</title>
+      <title>Hautverjüngung mit IPL</title>
       <link>https://bellissima-rastatt.de/angebote/apparative-behandlungen/ipl/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/apparative-behandlungen/ipl/</guid>
-      <description>IPL (Intensiv Pulsierendes Licht) ist eine fortschrittliche Technologie, die Lichtimpulse verwendet, um verschiedene Hautprobleme zu behandeln. Die Lichtenergie wird von den tieferen Hautschichten absorbiert und regt die Kollagenproduktion an. Dadurch werden feine Linien und Falten reduziert, Pigmentflecken und Rötungen gemildert und das allgemeine Hautbild verbessert.</description>
+      <description>IPL (intensives gepulstes Licht) ist eine fortschrittliche Technologie, die Lichtimpulse verwendet, um verschiedene Hautprobleme zu behandeln. Die Lichtenergie wird von den tieferen Hautschichten absorbiert und regt die Kollagenproduktion an. Dadurch werden feine Linien und Falten reduziert, Pigmentflecken und Rötungen gemildert und das allgemeine Hautbild verbessert.</description>
     </item>
     
     <item>
-      <title>Hot-Stone Massage</title>
+      <title>Hot-Stone-Massage</title>
       <link>https://bellissima-rastatt.de/angebote/beauty-and-more/hot-stone-massage/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/beauty-and-more/hot-stone-massage/</guid>
-      <description>Die Hot-Stone Massage bietet eine warme Wohltat für Körper, Geist und Seele, beruhigt Herz und Kreislauf und lindert stressbedingte Symptome.</description>
+      <description>Die Hot-Stone-Massage bietet eine warme Wohltat für Körper, Geist und Seele, beruhigt Herz und Kreislauf und lindert stressbedingte Symptome.</description>
     </item>
     
     <item>
       <title>Hydrating</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/hydrating/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/hydrating/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/hydrating/</guid>
-      <description>lindert trockene/ Feuchtigkeitsarme Haut;&lt;br&gt;umfasst Reinigung, Tonisieren, Peeling, Bedampfen, Massage, Maske, Tagespflege</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/hydrating/</guid>
+      <description>Lindert Beschwerden bei trockener und feuchtigkeitsarmer Haut;&lt;br&gt;umfasst Reinigung, Tonisieren, Peeling, Bedampfen, Massage, Maske und Tagespflege</description>
     </item>
     
     <item>
-      <title>Intensive Q 10</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/intensive-q-10/</link>
+      <title>Intensive Q10</title>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/intensive-q-10/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/intensive-q-10/</guid>
-      <description>Bietet absolute Regeneration für die anspruchsvollste Haut, Verjüngend, intensiv nährend, Für sehr trockene und reife Haut</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/intensive-q-10/</guid>
+      <description>Bietet absolute Regeneration für die anspruchsvollste Haut, wirkt verjüngend und nährend und eignet sich für sehr trockene und reife Haut.</description>
     </item>
     
     <item>
@@ -211,7 +210,7 @@
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/permanent-make-up/permanent-makeup-lippen/</guid>
-      <description>Verleihen Sie Ihren Lippen dauerhaft Farbe und Kontur mit unserem Permanent Make-Up. Wir bieten verschiedene Techniken wie die Aquarell Technik und Vollschattierung, um Ihre Lippen perfekt zu betonen. Bei Bellissima Kosmetik sorgen </description>
+      <description>Verleihen Sie Ihren Lippen dauerhaft Farbe und Kontur mit unserem Permanent Make-up. Wir bieten verschiedene Techniken wie die Aquarell-Technik und Vollschattierung, um Ihre Lippen perfekt zu betonen. Bei Bellissima Kosmetik sorgen wir dafür, dass Ihre Lippen perfekt zur Geltung kommen. </description>
     </item>
     
     <item>
@@ -225,11 +224,11 @@
     
     <item>
       <title>Mela White</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/mela-white/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/mela-white/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/mela-white/</guid>
-      <description>Gegen erworbene Hyperpigmentierungen;&lt;br&gt;umfasst Reinigung, Tonisieren, Peeling, Active C Serum,Maske, Massage ,Tagespflege</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/mela-white/</guid>
+      <description>Gegen erworbene Hyperpigmentierungen;&lt;br&gt;umfasst Reinigung, Tonisieren, Peeling, Active C Serum, Maske, Massage und Tagespflege</description>
     </item>
     
     <item>
@@ -238,7 +237,7 @@
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
       <guid>https://bellissima-rastatt.de/angebote/apparative-behandlungen/microdermabrasion/</guid>
-      <description>Microdermabrasion ist mehr als ein Peeling, da in der Haut verschiedene physiologische Prozesse angeregt werden. So werden neben neuen Hautzellen beispielweise vermehrt collagene Fasern gebildet und in der Folge Falten vermindert.</description>
+      <description>Microdermabrasion ist mehr als ein Peeling, da in der Haut verschiedene physiologische Prozesse angeregt werden. So werden neben neuen Hautzellen beispielsweise vermehrt kollagene Fasern gebildet und in der Folge Falten vermindert.</description>
     </item>
     
     <item>
@@ -252,65 +251,65 @@
     
     <item>
       <title>Ocean Miracle</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/ocean-miracle/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/ocean-miracle/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/ocean-miracle/</guid>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/ocean-miracle/</guid>
       <description>Hautstraffende Anti-Aging-Wirkung durch die Kraft des Meeres&lt;br&gt;&lt;br&gt;&lt;i&gt;Vergleichbar mit dem PRP-Lifting (Plasma Lifting)&lt;/i&gt;</description>
     </item>
     
     <item>
       <title>Regulating-Purifying</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/regulating-purifying/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/regulating-purifying/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/regulating-purifying/</guid>
-      <description>Perfekte Lösung für unreine, fettige und Mischhaut;&lt;br&gt;umfasst Reinigung, Tonisieren, Peeling, Bedampfen, Unreinheitenentfernung, Maske, Ampulle, Tagespflege</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/regulating-purifying/</guid>
+      <description>Perfekte Lösung bei unreiner und fettiger Haut sowie Mischhaut;&lt;br&gt;umfasst Reinigung, Tonisieren, Peeling, Bedampfen, Unreinheitenentfernung, Maske, Ampulle und Tagespflege</description>
     </item>
     
     <item>
       <title>RGnerin</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/rgnerin/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/rgnerin/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/rgnerin/</guid>
-      <description>Anti-Aging Behandlung mit Botox Effekt, Mit Anti-Aging-Wirkstoff ARGIRELINE, Regeneriert und kräftigt die Zellen, Mindert Falten</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/rgnerin/</guid>
+      <description>Anti-Aging-Behandlung mit Botox-Effekt und dem Anti-Aging-Wirkstoff ARGIRELINE; regeneriert und kräftigt die Zellen und mindert Falten</description>
     </item>
     
     <item>
       <title>Sensitive</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/sensitive/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/sensitive/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/sensitive/</guid>
-      <description>Speziell für empfindliche, gerötete, trockene und gereizte Haut;&lt;br&gt;umfasst Reinigung,Tonisieren, Peeling,Ampulle,Maske, Massage,Tagespflege</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/sensitive/</guid>
+      <description>Speziell für empfindliche, gerötete, trockene und gereizte Haut;&lt;br&gt;umfasst Reinigung, Tonisieren, Peeling, Ampulle, Maske, Massage und Tagespflege</description>
     </item>
     
     <item>
       <title>Shine Control</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/shine-control/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/shine-control/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/shine-control/</guid>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/shine-control/</guid>
       <description>Stoppt unerwünschten Hautglanz und reguliert die Talgproduktion.</description>
     </item>
     
     <item>
       <title>Skin Sensations</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/skin-sensations/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/skin-sensations/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/casmara-behandlungen/skin-sensations/</guid>
-      <description>inovative Formel mit Vitaminen,Mineralien und 24K Gold, Revitalisierendes Anti-Aging Treatment</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/skin-sensations/</guid>
+      <description>Innovative Formel mit Vitaminen, Mineralien und 24-karätigem Gold; revitalisierendes Anti-Aging-Treatment</description>
     </item>
     
     <item>
       <title>Vitality</title>
-      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlung/vitality/</link>
+      <link>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/vitality/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       
-      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlung/vitality/</guid>
-      <description>Geeignet für erste Fältchen/Falten, beanspruchte und regenerationsbedürftige Haut;&lt;br&gt;umfasst Reinigung, Tonisieren, Peeling, Bedampfen, Massage, Maske, Tagespflege</description>
+      <guid>https://bellissima-rastatt.de/angebote/gesichts-behandlungen/vitality/</guid>
+      <description>Geeignet bei ersten Fältchen und Falten sowie beanspruchter und regenerationsbedürftiger Haut;&lt;br&gt;umfasst Reinigung, Tonisieren, Peeling, Bedampfen, Massage, Maske und Tagespflege</description>
     </item>
     
   </channel>
