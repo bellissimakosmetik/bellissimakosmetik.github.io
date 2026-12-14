@@ -1,0 +1,104 @@
+name: Google-Bewertung aktualisieren
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Google neu abfragen oder gespeicherte Werte wiederherstellen
+        type: choice
+        options: [refresh, restore]
+        default: refresh
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - .github/google_rating/**
+      - .github/workflows/google-rating.yml
+  pull_request:
+    paths:
+      - index.html
+      - .github/google_rating/**
+      - .github/workflows/google-rating.yml
+
+permissions:
+  contents: read
+
+# A normal Hugo deploy and a daily refresh must not overwrite one another.
+concurrency:
+  group: google-rating-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Parser und HTML prüfen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            index.html
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validate data, HTML patching, and failure handling
+        run: python -m unittest discover -s .github/google_rating -p 'test_*.py' -v
+      - name: Check stored values without making changes
+        run: python .github/google_rating/update.py check
+      - name: Install browser for read-only PR test
+        if: github.event_name == 'pull_request'
+        run: |
+          python -m pip install -r .github/google_rating/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Read public Google summary and validate the resulting HTML
+        if: github.event_name == 'pull_request'
+        run: python .github/google_rating/update.py check --live
+
+  update:
+    name: Zahlen aktualisieren und veröffentlichen
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Choose refresh or restore
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REQUESTED_MODE: ${{ inputs.mode }}
+        run: |
+          SOURCE=$(python -c 'import json; print(json.load(open(".github/google_rating/last-good.json"))["source"])')
+          if [ "$REQUESTED_MODE" = 'restore' ]; then
+            echo 'value=restore' >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = 'push' ] && [ "$SOURCE" != 'published-baseline' ]; then
+            echo 'value=restore' >> "$GITHUB_OUTPUT"
+          else
+            echo 'value=refresh' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install browser for daily or manual refresh
+        if: steps.mode.outputs.value == 'refresh'
+        run: |
+          python -m pip install -r .github/google_rating/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Publish latest valid numbers and verify the live card
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          UPDATE_MODE: ${{ steps.mode.outputs.value }}
+        run: python .github/google_rating/update.py publish --mode "$UPDATE_MODE"
