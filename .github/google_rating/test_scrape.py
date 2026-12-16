@@ -11,7 +11,9 @@ from unittest.mock import patch
 from scrape import (
     BUSINESS_NAME,
     MAPS_URL,
+    ALTERNATIVE_MAPS_URL,
     PLACE_ID,
+    _diagnostic,
     ScrapeError,
     _page_kind,
     _reject_consent,
@@ -160,9 +162,28 @@ class HeaderExtractionTests(unittest.TestCase):
 
     def test_wrong_place_id_in_url_is_rejected(self) -> None:
         snapshot = header_snapshot()
-        snapshot["pageUrl"] = MAPS_URL.replace(PLACE_ID, "wrong-place")
+        for url in (MAPS_URL, ALTERNATIVE_MAPS_URL):
+            snapshot["pageUrl"] = url.replace(PLACE_ID, "wrong-place")
+            with self.assertRaises(ScrapeError):
+                self.parse(snapshot)
+
+    def test_second_public_url_resolves_to_the_same_verified_business(self) -> None:
+        self.assertIn('q=place_id:' + PLACE_ID, ALTERNATIVE_MAPS_URL)
+        snapshot = header_snapshot()
+        snapshot['pageUrl'] = ALTERNATIVE_MAPS_URL
+        self.assertEqual(self.parse(snapshot)['reviewCount'], 79)
+        snapshot['website'] = 'https://other.example/'
         with self.assertRaises(ScrapeError):
             self.parse(snapshot)
+
+    def test_timeout_diagnostics_contain_only_structural_counts(self) -> None:
+        text = _diagnostic('maps', {
+            'main': 1, 'heading': 1, 'summary': 0, 'address': 1, 'website': 1,
+            'labels': 0, 'reject': 0, 'raw_page': 'private review data',
+        })
+        self.assertIn('summary=0', text)
+        self.assertNotIn('private review', text)
+        self.assertNotIn('raw_page', text)
 
     def test_canonical_google_place_url_still_requires_business_identity(self) -> None:
         snapshot = header_snapshot()

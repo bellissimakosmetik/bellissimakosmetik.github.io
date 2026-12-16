@@ -28,9 +28,14 @@ MAPS_URL = (
     f"&query_place_id={PLACE_ID}&hl=de"
 )
 
-FETCH_TIMEOUT_SECONDS = 80
-HEADER_TIMEOUT_SECONDS = 30
-POLL_INTERVAL_SECONDS = 0.4
+# Two carefully bounded public page loads; none attempts to bypass access checks.
+# Google Maps can show a search-only shell to anonymous CI browsers.
+FETCH_TIMEOUT_SECONDS = 175
+HEADER_TIMEOUT_SECONDS = 45
+POLL_INTERVAL_SECONDS = 0.6
+ALTERNATIVE_MAPS_URL = (
+    'https://www.google.com/maps?q=place_id:' + PLACE_ID + '&hl=de'
+)
 
 _BERLIN = ZoneInfo("Europe/Berlin")
 _REJECT_ALL = re.compile(r"^(?:Alle ablehnen|Reject all)$", re.IGNORECASE)
@@ -82,6 +87,9 @@ def _page_kind(url: str) -> str:
     # If a place ID remains in the URL, it must still identify this business.
     place_ids = parse_qs(parts.query).get("query_place_id")
     if place_ids is not None and place_ids != [PLACE_ID]:
+        raise ScrapeError("Google Maps zeigt nicht das festgelegte Unternehmensprofil.")
+    search_terms = parse_qs(parts.query).get('q')
+    if search_terms and any(term.startswith('place_id:') and term != 'place_id:' + PLACE_ID for term in search_terms):
         raise ScrapeError("Google Maps zeigt nicht das festgelegte Unternehmensprofil.")
     return "maps"
 
@@ -177,13 +185,22 @@ async def _assert_no_challenge(page: Any) -> None:
         raise ScrapeError("Google verlangt eine CAPTCHA-Prüfung; der automatisierte Abruf wurde abgebrochen.")
 
 
+def _diagnostic(stage: str, counts: Mapping[str, int]) -> str:
+    """Diagnostics contain only structural counts; no page text or visitor data."""
+    keys = ('main', 'heading', 'summary', 'address', 'website', 'labels', 'reject')
+    return stage + ' (' + ', '.join(f'{key}={counts.get(key, 0)}' for key in keys) + ')'
+
+
 async def _wait_for_header(page: Any) -> dict[str, Any]:
     deadline = time.monotonic() + HEADER_TIMEOUT_SECONDS
     consent_clicked = False
     consent_clicked_at: float | None = None
+    last_kind = 'loading'
+    diagnostics: dict[str, int] = {}
 
     while time.monotonic() < deadline:
         kind = _page_kind(page.url)
+        last_kind = kind
         await _assert_no_challenge(page)
         if kind == "consent":
             # The normal redirect may take a moment after the single click.
@@ -193,14 +210,23 @@ async def _wait_for_header(page: Any) -> dict[str, Any]:
             elif await _reject_consent(page, already_clicked=False):
                 consent_clicked = True
                 consent_clicked_at = time.monotonic()
+            diagnostics = {"reject": await page.get_by_role('button', name=_REJECT_ALL).count()}
             await asyncio.sleep(POLL_INTERVAL_SECONDS)
             continue
 
         main = page.get_by_role("main", name=BUSINESS_NAME, exact=True)
         main_count = await main.count()
+        diagnostics = {'main': main_count}
         if main_count > 1:
             raise ScrapeError("Google Maps zeigt mehrere passende Unternehmensbereiche.")
         if main_count == 0:
+            # Consent can be an overlay under the regular /maps URL, not a
+            # redirect to consent.google.com. Only click its explicit 'Reject all'.
+            reject = page.get_by_role('button', name=_REJECT_ALL)
+            diagnostics['reject'] = await reject.count()
+            if not consent_clicked and diagnostics['reject']:
+                consent_clicked = await _reject_consent(page, already_clicked=False)
+                consent_clicked_at = time.monotonic()
             await asyncio.sleep(POLL_INTERVAL_SECONDS)
             continue
 
@@ -214,6 +240,12 @@ async def _wait_for_header(page: Any) -> dict[str, Any]:
             "addressCount": await address.count(),
             "websiteCount": await website.count(),
         }
+        diagnostics.update({
+            'heading': counts['headingCount'],
+            'summary': counts['summaryCount'],
+            'address': counts['addressCount'],
+            'website': counts['websiteCount'],
+        })
         if any(count > 1 for count in counts.values()):
             raise ScrapeError("Der Google-Unternehmenskopf enthält mehrdeutige Angaben.")
         if any(count == 0 for count in counts.values()):
@@ -222,6 +254,7 @@ async def _wait_for_header(page: Any) -> dict[str, Any]:
 
         labels = summary.locator('[role="img"][aria-label]')
         label_count = await labels.count()
+        diagnostics['labels'] = label_count
         if label_count > 2:
             raise ScrapeError("Die Google-Bewertungsübersicht enthält mehrdeutige Zahlenlabels.")
         if label_count < 2:
@@ -240,7 +273,10 @@ async def _wait_for_header(page: Any) -> dict[str, Any]:
             **counts,
         }
 
-    raise ScrapeError("Die bestätigte Google-Bewertungsübersicht wurde innerhalb des Zeitlimits nicht geladen.")
+    raise ScrapeError(
+        "Google Maps lieferte keine vollständige Unternehmensübersicht; Diagnose: "
+        + _diagnostic(last_kind, diagnostics)
+    )
 
 
 async def _fetch_async() -> dict[str, Any]:
@@ -253,18 +289,36 @@ async def _fetch_async() -> dict[str, Any]:
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(headless=True, timeout=15_000)
         try:
-            context = await browser.new_context(locale="de-DE", timezone_id="Europe/Berlin")
+            context = await browser.new_context(
+                locale='de-DE', timezone_id='Europe/Berlin',
+                viewport={'width': 1365, 'height': 850},
+            )
             page = await context.new_page()
             page.set_default_timeout(5_000)
-            response = await page.goto(MAPS_URL, wait_until="domcontentloaded", timeout=30_000)
-            if response is None:
-                raise ScrapeError("Google Maps lieferte keine bestätigte öffentliche Seite.")
-            if response.status == 429:
-                raise ScrapeError("Google begrenzt die Abrufe (HTTP 429); der bisherige Stand bleibt erhalten.")
-            if response.status >= 400:
-                raise ScrapeError("Google Maps ist derzeit nicht öffentlich abrufbar.")
-            snapshot = await _wait_for_header(page)
-            return parse_header_snapshot(snapshot)
+            failures: list[str] = []
+            for i, url in enumerate((MAPS_URL, ALTERNATIVE_MAPS_URL), start=1):
+                try:
+                    response = await page.goto(url, wait_until='domcontentloaded', timeout=30_000)
+                    if response is None:
+                        raise ScrapeError('Google Maps lieferte keine bestätigte öffentliche Seite.')
+                    if response.status == 429:
+                        raise ScrapeError('Google begrenzt die Abrufe (HTTP 429); der bisherige Stand bleibt erhalten.')
+                    if response.status in (401, 403):
+                        raise ScrapeError(f'Google verweigert den öffentlichen Zugriff (HTTP {response.status}).')
+                    if response.status >= 400:
+                        raise ScrapeError(f'Die Google-Maps-Seite antwortet mit HTTP {response.status}.')
+                    snapshot = await _wait_for_header(page)
+                    return parse_header_snapshot(snapshot)
+                except ScrapeError as exc:
+                    # No retry on authentication, captcha, traffic throttling or block.
+                    message = str(exc)
+                    if any(term in message.lower() for term in (
+                        'blockiert', 'anmeldung', 'captcha', 'http 429',
+                        'verweigert', 'einwilligungsseite erneut',
+                    )):
+                        raise
+                    failures.append(f'Weg {i}: {message}')
+            raise ScrapeError(' | '.join(failures))
         finally:
             await browser.close()
 
