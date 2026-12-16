@@ -139,6 +139,53 @@ class HeaderExtractionTests(unittest.TestCase):
                 with self.assertRaises(ScrapeError):
                     self.parse(snapshot)
 
+    def test_one_aria_label_can_be_correlated_with_exact_visible_summary(self) -> None:
+        for aria in ("5,0 Sterne", "80 Rezensionen"):
+            with self.subTest(aria=aria):
+                snapshot = header_snapshot()
+                snapshot["summaryLabels"] = [aria]
+                snapshot["summaryVisibleText"] = "5,0\n(80)"
+                record = self.parse(snapshot)
+                self.assertEqual((record["rating"], record["reviewCount"]), (5.0, 80))
+
+    def test_one_aria_label_fallback_handles_grouped_counts(self) -> None:
+        snapshot = header_snapshot()
+        snapshot["summaryLabels"] = ["4.9 stars"]
+        snapshot["summaryVisibleText"] = "4.9\n(1,234)"
+        record = self.parse(snapshot)
+        self.assertEqual((record["rating"], record["reviewCount"]), (4.9, 1234))
+
+    def test_one_aria_label_cannot_trust_unscoped_or_ambiguous_numbers(self) -> None:
+        for text in (None, "5,0", "79 reviews", "5,0 (79) 1 Stern", "5,0 (1,2 Tsd.)", "4,99 (80)", "5,0 (0)", "5,0 (12.34)"):
+            with self.subTest(text=text):
+                snapshot = header_snapshot()
+                snapshot["summaryLabels"] = ["5,0 Sterne"]
+                if text is not None:
+                    snapshot["summaryVisibleText"] = text
+                with self.assertRaises(ScrapeError):
+                    self.parse(snapshot)
+
+    def test_one_aria_label_must_match_visible_summary(self) -> None:
+        for aria, text in (
+            ("4,9 Sterne", "5,0 (80)"),
+            ("79 Rezensionen", "5,0 (80)"),
+            ("4 Sterne", "5,0 (80)"),
+            ("4,8 Sterne und 80 Rezensionen", "4,8 (80)"),
+        ):
+            with self.subTest(aria=aria):
+                snapshot = header_snapshot()
+                snapshot["summaryLabels"] = [aria]
+                snapshot["summaryVisibleText"] = text
+                with self.assertRaises(ScrapeError):
+                    self.parse(snapshot)
+
+    def test_two_aria_labels_cannot_contradict_visible_numbers(self) -> None:
+        snapshot = header_snapshot()
+        snapshot["summaryLabels"] = ["5,0 Sterne", "79 Rezensionen"]
+        snapshot["summaryVisibleText"] = "5,0\n(80)"
+        with self.assertRaises(ScrapeError):
+            self.parse(snapshot)
+
     def test_lower_valid_values_are_not_rejected_as_stale(self) -> None:
         snapshot = header_snapshot()
         snapshot["summaryLabels"] = ["4,9 Sterne", "78 Rezensionen"]

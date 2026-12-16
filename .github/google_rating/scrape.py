@@ -44,6 +44,12 @@ _COUNT_LABEL = re.compile(
     r"^[0-9][0-9.,\s]*\s+(?:Rezension(?:en)?|Bewertung(?:en)?|reviews?|ratings?)$",
     re.IGNORECASE,
 )
+# Google's public place header may expose only ONE role=img aria-label in
+# headless Chrome. The other number can still be visually rendered as text.
+# Parse only the exact, unique .F7nice summary's visible "5,0 (80)" shape.
+_VISIBLE_SUMMARY = re.compile(
+    r"(?P<rating>[1-5](?:[.,]\d)?)\s*\(\s*(?P<count>[0-9][0-9.,\s]*)\s*\)"
+)
 _ADDRESS = re.compile(r"\b76437\s+Rastatt\b", re.IGNORECASE)
 _CAPTCHA_SELECTOR = (
     '#captcha-form, form[action*="/sorry/"], input[name="captcha"], '
@@ -137,13 +143,50 @@ def parse_header_snapshot(
     _verify_website(snapshot.get("website"))
 
     labels = snapshot.get("summaryLabels")
-    if not isinstance(labels, list) or len(labels) != 2:
-        raise ScrapeError("Die beiden zusammengefassten Bewertungszahlen fehlen oder sind mehrdeutig.")
+    if not isinstance(labels, list) or len(labels) not in (1, 2):
+        raise ScrapeError("Die zusammengefassten Bewertungszahlen fehlen oder sind mehrdeutig.")
     labels = [_text(label) for label in labels]
     star_labels = [label for label in labels if _STAR_LABEL.fullmatch(label)]
     count_labels = [label for label in labels if _COUNT_LABEL.fullmatch(label)]
-    if len(star_labels) != 1 or len(count_labels) != 1:
-        raise ScrapeError("Google liefert keine eindeutig lesbaren zusammengefassten Bewertungszahlen.")
+    if len(star_labels) > 1 or len(count_labels) > 1:
+        raise ScrapeError("Die Bewertungsübersicht enthält doppelte Werte.")
+    if len(star_labels) + len(count_labels) != len(labels):
+        raise ScrapeError("Die Bewertungsübersicht enthält unbekannte Zahlenlabels.")
+
+    visible = snapshot.get("summaryVisibleText")
+    visible_match = (
+        _VISIBLE_SUMMARY.fullmatch(_text(visible)) if visible is not None else None
+    )
+    visible_rating = visible_count = None
+    if visible_match:
+        try:
+            visible_rating = parse_rating(visible_match.group("rating"))
+            visible_count = parse_count(visible_match.group("count"))
+        except RatingDataError:
+            raise ScrapeError("Die sichtbaren Bewertungszahlen sind ungültig.") from None
+
+    try:
+        if len(labels) == 1:
+            # The second value must be available as the exactly scoped visible
+            # aggregate, and the remaining ARIA label must corroborate it.
+            if visible_match is None:
+                raise ScrapeError("Die zweite Bewertungszahl ist nicht eindeutig sichtbar.")
+            if star_labels and parse_rating(star_labels[0]) != visible_rating:
+                raise ScrapeError("Sterne aus Text und Barrierefreiheitslabel widersprechen sich.")
+            if count_labels and parse_count(count_labels[0]) != visible_count:
+                raise ScrapeError("Bewertungszahlen aus Text und Label widersprechen sich.")
+            rating_value, count_value = visible_rating, visible_count
+        else:
+            if len(star_labels) != 1 or len(count_labels) != 1:
+                raise ScrapeError("Google liefert keine eindeutigen zusammengefassten Bewertungszahlen.")
+            rating_value, count_value = parse_rating(star_labels[0]), parse_count(count_labels[0])
+            # If the visible summary has the canonical rating/count shape, it may
+            # not contradict either value. This also protects against stale DOM.
+            if visible_match and (rating_value, count_value) != (visible_rating, visible_count):
+                raise ScrapeError("Sichtbare Bewertungszahlen und Labels widersprechen sich.")
+
+    except RatingDataError:
+        raise ScrapeError("Google lieferte ungültige Bewertungszahlen.") from None
 
     observed_at = checked_at if checked_at is not None else datetime.now(timezone.utc)
     if not isinstance(observed_at, datetime) or observed_at.tzinfo is None:
@@ -154,8 +197,8 @@ def parse_header_snapshot(
             {
                 "schemaVersion": 1,
                 "placeId": PLACE_ID,
-                "rating": parse_rating(star_labels[0]),
-                "reviewCount": parse_count(count_labels[0]),
+                "rating": rating_value,
+                "reviewCount": count_value,
                 "checkedAt": observed_at.isoformat().replace("+00:00", "Z"),
                 "checkedDate": observed_at.astimezone(_BERLIN).date().isoformat(),
                 "source": "google-maps-public",
@@ -257,11 +300,16 @@ async def _wait_for_header(page: Any) -> dict[str, Any]:
         diagnostics['labels'] = label_count
         if label_count > 2:
             raise ScrapeError("Die Google-Bewertungsübersicht enthält mehrdeutige Zahlenlabels.")
-        if label_count < 2:
+        if label_count < 1:
+            await asyncio.sleep(POLL_INTERVAL_SECONDS)
+            continue
+        visible_text = await summary.inner_text()
+        if label_count == 1 and not _VISIBLE_SUMMARY.fullmatch(_text(visible_text)):
+            # The second value has not loaded, or the layout changed again.
             await asyncio.sleep(POLL_INTERVAL_SECONDS)
             continue
 
-        # Only these two aggregate labels and identity fields leave the browser.
+        # Only the unique business summary and identity fields leave the browser.
         return {
             "pageUrl": page.url,
             "mainCount": main_count,
@@ -269,7 +317,8 @@ async def _wait_for_header(page: Any) -> dict[str, Any]:
             "heading": await heading.inner_text(),
             "address": await address.get_attribute("aria-label"),
             "website": await website.get_attribute("href"),
-            "summaryLabels": [await labels.nth(i).get_attribute("aria-label") for i in range(2)],
+            "summaryLabels": [await labels.nth(i).get_attribute("aria-label") for i in range(label_count)],
+            "summaryVisibleText": visible_text,
             **counts,
         }
 
