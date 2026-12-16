@@ -7,8 +7,8 @@ Website-Besucher lösen dafür keine Google-Anfrage aus.
 
 ## Ablauf
 
-- Täglich um **06:17 Uhr Europe/Berlin** liest Playwright das öffentliche
-  Google-Maps-Unternehmensprofil aus. Sommer- und Winterzeit berücksichtigt der
+- Täglich um **06:17 Uhr Europe/Berlin** ruft Python die öffentliche
+  Google-Maps-Einbettung für Bellissima ab. Sommer- und Winterzeit berücksichtigt der
   Zeitzonenparameter im Workflow.
 - Der erste Push mit dem mitgelieferten `published-baseline`-Datensatz startet
   ebenfalls einen frischen Abruf.
@@ -23,7 +23,7 @@ Website-Besucher lösen dafür keine Google-Anfrage aus.
   Wiederherstellungsmodus aus: Die zuletzt erfolgreich gespeicherten Werte werden
   in das frisch erzeugte HTML eingesetzt, ohne Google erneut abzufragen.
 
-Der gelieferte Hugo-Workflow kopiert `public/*` in das Veröffentlichungsrepository
+Der Hugo-Workflow kopiert `public/*` in das Veröffentlichungsrepository
 und löscht dessen übrige Dateien nicht. Deshalb bleiben die hier unter `.github`
 abgelegten Automatikdateien und der gespeicherte Stand bei normalen Deployments
 erhalten. Falls diese Veröffentlichung später auf Löschen oder vollständiges
@@ -31,9 +31,26 @@ Ersetzen umgestellt wird, muss sie `.github` ausdrücklich erhalten.
 
 ## Daten und Ausfallschutz
 
-Erwartetes Profil: `ChIJQeaBoQXjlkcRJ_JtEpUITtI`,
-**Bellissima Kosmetik & Head Spa** in Rastatt. Der Scraper prüft außerdem den
-Unternehmensnamen sowie Adresse beziehungsweise Website.
+Der [fehlgeschlagene Lauf](https://github.com/bellissimakosmetik/bellissimakosmetik.github.io/actions/runs/49903134964)
+sah im Maps-Kopf nur die Sterne. Auch die Antwort von `/maps/preview/place`
+enthielt auf dem [Diagnose-Runner](https://github.com/bellissimakosmetik/bellissimakosmetik.github.io/actions/runs/49905115779)
+keine Anzahl im Bewertungsfeld.
+
+Der [Live-Test der Einbettung](https://github.com/bellissimakosmetik/bellissimakosmetik.github.io/actions/runs/49905983430)
+bestätigte beide Angaben im selben Unternehmensdatensatz. `scrape.py` liest
+das JSON-Argument eines einzigen `initEmbed`-Aufrufs, ohne JavaScript
+auszuführen. Im Profil unter `[21][3]` stehen folgende Felder.
+
+| Position im Profil | Erwarteter Inhalt |
+| --- | --- |
+| `[0][3]` und `[27]` | CID `15154059232500642343` und Place-ID `ChIJQeaBoQXjlkcRJ_JtEpUITtI` |
+| `[1]`, `[2]` und `[11][1]` | Bellissima Kosmetik & Head Spa, 76437 Rastatt und bellissima-rastatt.de |
+| `[3]` und `[4]` | Numerischer Durchschnitt und vollständige Anzahl mit „review“ oder „reviews“ in der englischen Einbettung |
+
+Google kann dieses Format ändern. Bei fehlenden Feldern zuerst die aktuelle
+Antwort auf dem Runner prüfen. Die Automatik übernimmt bei einem Teilbefund
+keine Einzelwerte aus dem Cache. Sie folgt keinen Weiterleitungen und wiederholt
+nur einen vorübergehenden Verbindungsfehler oder HTTP 502, 503 oder 504 einmal.
 
 Gespeichert werden nur öffentliche Gesamtwerte, Profilkennung und Abrufmetadaten.
 Es werden keine einzelnen Rezensionen, Namen von Rezensenten, Kontozugangsdaten
@@ -50,11 +67,8 @@ nicht ändern. Es gibt keine leeren Commits zum künstlichen Wachhalten.
 
 ## Einrichtung und Rechte
 
-Die Dateien gehören nach `main` in
-`bellissimakosmetik/bellissimakosmetik.github.io`, nicht in ein beliebiges
-Hugo-Quellrepository. Der separat gelieferte Installer verwendet dafür den
-vorhandenen SSH-Zugang, einen frischen temporären Klon und einen normalen Push.
-Er verändert das bestehende lokale Hugo-Projekt nicht.
+Die Automatik läuft in `bellissimakosmetik/bellissimakosmetik.github.io`
+auf `main`. Für den Abruf reicht die Python-Standardbibliothek.
 
 Der Workflow verwendet nur den automatisch von GitHub bereitgestellten
 `GITHUB_TOKEN`. Im Prüfjob reichen Leserechte; der Veröffentlichungsjob benötigt
@@ -74,8 +88,7 @@ Abruffehlern. In diesem Fall den Fehler beheben und den Workflow wieder aktivier
 
 ## Lokal prüfen
 
-Python **ab 3.9**, vorzugsweise 3.12. Für diese Offline-Prüfungen ist keine
-Playwright-Installation erforderlich:
+Die Offline-Prüfungen laufen mit Python ab 3.9. GitHub Actions verwendet 3.12.
 
 ```bash
 python3 -m unittest discover -s .github/google_rating -p 'test_*.py' -v
@@ -85,8 +98,6 @@ python3 .github/google_rating/update.py check
 Ein bewusst gestarteter, ausschließlich lesender Live-Test:
 
 ```bash
-python3 -m pip install -r .github/google_rating/requirements.txt
-python3 -m playwright install chromium
 python3 .github/google_rating/update.py check --live
 ```
 
@@ -100,11 +111,3 @@ den Workflow **Google-Bewertung aktualisieren** öffnen. Über **Run workflow**
 stehen `refresh` für einen frischen Abruf und `restore` für den gespeicherten
 Stand zur Verfügung. Zum Abschalten im Workflow-Menü **Disable workflow** wählen.
 Die Website bleibt mit ihrem zuletzt veröffentlichten HTML erreichbar.
-
-Vorbereitungsstand des gelieferten Pakets: **54 Offline-Tests bestanden**.
-Die verwendeten Google-DOM-Selektoren und der Datensatz **5,0 / 79** wurden am
-14.12.2026 lesend am öffentlichen Profil geprüft; die HTML-Verarbeitung wurde
-am tatsächlichen Seitenstand geprüft. Ein vollständiger Python/Chromium-Lauf
-und die Veröffentlichung durch den neuen GitHub-Workflow sind vor der
-Installation noch nicht durch einen CI-Lauf bestätigt. Erst der erfolgreiche
-Workflow-Lauf einschließlich Website-Prüfung bestätigt den aktiven Betrieb.

@@ -51,11 +51,6 @@ jobs:
         run: python -m unittest discover -s .github/google_rating -p 'test_*.py' -v
       - name: Check stored values without making changes
         run: python .github/google_rating/update.py check
-      - name: Install browser for read-only PR test
-        if: github.event_name == 'pull_request'
-        run: |
-          python -m pip install -r .github/google_rating/requirements.txt
-          python -m playwright install --with-deps chromium
       - name: Read public Google summary and validate the resulting HTML
         if: github.event_name == 'pull_request'
         run: python .github/google_rating/update.py check --live
@@ -92,11 +87,6 @@ jobs:
           else
             echo 'value=refresh' >> "$GITHUB_OUTPUT"
           fi
-      - name: Install browser for daily or manual refresh
-        if: steps.mode.outputs.value == 'refresh'
-        run: |
-          python -m pip install -r .github/google_rating/requirements.txt
-          python -m playwright install --with-deps chromium
       - name: Publish latest valid numbers and verify the live card
         env:
           GITHUB_TOKEN: ${{ github.token }}

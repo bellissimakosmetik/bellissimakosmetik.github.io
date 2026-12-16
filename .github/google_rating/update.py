@@ -226,6 +226,10 @@ def main(argv: list[str] | None = None) -> int:
             # Fetch and validate before any GitHub mutation. Failures leave both
             # previous numbers and the displayed observation date unchanged.
             observed = validate_record(fetch_rating())
+            print(
+                f"Google Maps initEmbed, Profil bestätigt um {observed['checkedAt']}: "
+                f"{observed['rating']:.1f} / 5, {observed['reviewCount']} Bewertungen."
+            )
         if args.command == "check":
             record, _, _ = prepare_update(
                 (args.root / "index.html").read_text(encoding="utf-8"),
