@@ -154,10 +154,23 @@ def read_live_html(revision: str) -> str:
         return raw.decode("utf-8")
 
 
-def deploy_and_verify(api: GitHub, revision: str, record: dict, *, deadline_seconds: int = 360) -> dict:
-    # GITHUB_TOKEN pushes do not trigger Pages. Explicitly request the existing
-    # main/root Pages build; do not change the customer's hosting configuration.
+def ensure_pages_build(api: GitHub, revision: str) -> None:
+    # A ref update can already have started Pages. Allow time for it to appear
+    # before requesting a build, since competing builds can cancel one another.
+    for attempt in range(2):
+        if attempt:
+            time.sleep(8)
+        build = api.request("GET", "pages/builds/latest")
+        if build.get("commit") == revision:
+            if build.get("status") in ("queued", "building", "built"):
+                print(f"Using existing Pages build for {revision[:12]}.")
+                return
+            break
     api.request("POST", "pages/builds")
+
+
+def deploy_and_verify(api: GitHub, revision: str, record: dict, *, deadline_seconds: int = 360) -> dict:
+    ensure_pages_build(api, revision)
     deadline = time.monotonic() + deadline_seconds
     verified_builds: set[str] = {revision}
     repairs = 0
@@ -187,13 +200,13 @@ def deploy_and_verify(api: GitHub, revision: str, record: dict, *, deadline_seco
                             verified_builds = {revision}
                         if changed:
                             repairs += 1
-                            api.request("POST", "pages/builds")
+                            ensure_pages_build(api, revision)
                             print("Restored saved rating after a concurrent Hugo deploy; verifying its new build.")
                 except (URLError, TimeoutError, ValueError):
                     # The CDN can lag behind a completed build for a short time.
                     pass
         time.sleep(10)
-    raise PublishError("Pages was requested, but the public rating card was not verified before timeout.")
+    raise PublishError("The public rating card was not verified before timeout.")
 
 
 def summary(record: dict, message: str) -> None:

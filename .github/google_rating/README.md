@@ -15,10 +15,11 @@ Website-Besucher lösen dafür keine Google-Anfrage aus.
 - Ein erfolgreicher Abruf wird zunächst vollständig validiert. `index.html`
   und `last-good.json` werden anschließend zusammen auf dem neuesten Stand von
   `main` aktualisiert; es gibt keinen Force-Push.
-- Der bestehende GitHub-Pages-Build aus `main` / Repositorywurzel wird ausdrücklich
-  angefordert. Das ist nötig, weil Änderungen mit `GITHUB_TOKEN` nicht automatisch
-  einen weiteren Push-Workflow oder Pages-Build starten. Danach prüft der Workflow
-  die Card auf der öffentlichen Website.
+- Die Automatik verwendet einen bereits gestarteten oder abgeschlossenen
+  GitHub-Pages-Build für denselben Commit. Fehlt er nach einer kurzen Wartezeit,
+  fordert sie einen Build aus der Repositorywurzel von `main` an. Erst wenn der
+  Build abgeschlossen ist und die öffentliche Bewertungskarte mit den
+  gespeicherten Werten übereinstimmt, meldet der Workflow Erfolg.
 - Ein normaler Hugo-Deploy über den bereits vorhandenen PAT löst den
   Wiederherstellungsmodus aus: Die zuletzt erfolgreich gespeicherten Werte werden
   in das frisch erzeugte HTML eingesetzt, ohne Google erneut abzufragen.

@@ -241,6 +241,28 @@ class CommandSafetyTests(unittest.TestCase):
 
 
 class DeploymentVerificationTests(unittest.TestCase):
+    @patch.object(update.time, "sleep")
+    def test_delayed_automatic_build_is_reused(self, sleep):
+        api = Mock()
+        api.request.side_effect = [
+            {"status": "built", "commit": "previous"},
+            {"status": "building", "commit": "expected"},
+        ]
+        update.ensure_pages_build(api, "expected")
+        sleep.assert_called_once()
+        self.assertTrue(all(call.args[0] == "GET" for call in api.request.call_args_list))
+
+    @patch.object(update.time, "sleep")
+    def test_missing_automatic_build_is_requested_once(self, sleep):
+        api = Mock()
+        api.request.return_value = {"status": "built", "commit": "previous"}
+        update.ensure_pages_build(api, "expected")
+        sleep.assert_called_once()
+        self.assertEqual([call.args for call in api.request.call_args_list], [
+            ("GET", "pages/builds/latest"), ("GET", "pages/builds/latest"),
+            ("POST", "pages/builds"),
+        ])
+
     def test_queued_build_alone_is_never_reported_as_deployed(self):
         api = Mock()
         api.request.side_effect = lambda method, path: {"status": "queued", "commit": "expected"}
@@ -250,7 +272,7 @@ class DeploymentVerificationTests(unittest.TestCase):
                 with self.assertRaises(update.PublishError):
                     update.deploy_and_verify(api, "expected", observation(), deadline_seconds=3)
                 live.assert_not_called()
-        self.assertEqual(api.request.call_args_list[0].args, ("POST", "pages/builds"))
+        self.assertTrue(all(call.args[0] == "GET" for call in api.request.call_args_list))
 
     def test_success_waits_for_matching_public_card_after_completed_build(self):
         api = Mock()
@@ -265,7 +287,9 @@ class DeploymentVerificationTests(unittest.TestCase):
     def test_concurrent_hugo_overwrite_is_repaired_and_final_record_is_verified(self):
         api = Mock()
         builds = iter((
+            {"status": "building", "commit": "expected"},
             {"status": "built", "commit": "new-hugo-head"},
+            {"status": "building", "commit": "restored-head"},
             {"status": "built", "commit": "restored-head"},
         ))
 
@@ -289,7 +313,7 @@ class DeploymentVerificationTests(unittest.TestCase):
         self.assertEqual(result, newer)
         restore.assert_called_once_with(api, None)
         build_requests = [call for call in api.request.call_args_list if call.args == ("POST", "pages/builds")]
-        self.assertEqual(len(build_requests), 2)
+        self.assertEqual(build_requests, [])
 
     def test_pages_build_failure_is_not_reported_as_success(self):
         api = Mock()
