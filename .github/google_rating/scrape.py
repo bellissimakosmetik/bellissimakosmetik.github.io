@@ -114,6 +114,89 @@ def _verify_website(url: Any) -> None:
         raise ScrapeError("Die Website im Google-Profil stimmt nicht mit Bellissima überein.")
 
 
+def _exact_part_number(part: Mapping[str, Any], parser: Any) -> float | int | None:
+    """Take a numeric value only from one of the two identified summary fields.
+
+    `innerText` can omit text hidden by headless Chromium; `textContent` can
+    still carry that same literal number. Both must agree when interpretable.
+    Other words or unrelated numbers are never used as a fallback.
+    """
+    if not isinstance(part, Mapping):
+        raise ScrapeError("Die Struktur der Google-Bewertungsübersicht ist ungültig.")
+    found = []
+    for key in ("visibleText", "textContent"):
+        val = part.get(key)
+        if val is None:
+            continue
+        try:
+            cleaned = _text(val)
+            if cleaned:
+                found.append(parser(cleaned))
+        except RatingDataError:
+            continue
+    if len(set(found)) > 1:
+        raise ScrapeError("Die Zahlen im selben Google-Feld widersprechen sich.")
+    return found[0] if found else None
+
+
+def _aggregate_values(
+    snapshot: Mapping[str, Any], star_labels: list[str], count_labels: list[str]
+) -> tuple[float, int]:
+    """Require both numbers to come from the verified, unique place header."""
+    rated = counted = None
+    if star_labels:
+        try:
+            rated = parse_rating(star_labels[0])
+        except RatingDataError:
+            raise ScrapeError("Das Google-Sterne-Label ist ungültig.") from None
+    if count_labels:
+        try:
+            counted = parse_count(count_labels[0])
+        except RatingDataError:
+            raise ScrapeError("Das Google-Bewertungslabel ist ungültig.") from None
+
+    # Complete, exactly-formatted text is also accepted as corroboration;
+    # this remains optional because Chromium's `innerText` can vary by locale.
+    visible = snapshot.get("summaryVisibleText")
+    visible_match = (
+        _VISIBLE_SUMMARY.fullmatch(_text(visible)) if visible is not None else None
+    )
+    if visible_match:
+        try:
+            vr, vc = (
+                parse_rating(visible_match.group("rating")),
+                parse_count(visible_match.group("count")),
+            )
+        except RatingDataError:
+            raise ScrapeError("Die sichtbaren Google-Bewertungszahlen sind ungültig.") from None
+        if rated is not None and rated != vr:
+            raise ScrapeError("Das Google-Sterne-Label widerspricht dem sichtbaren Wert.")
+        if counted is not None and counted != vc:
+            raise ScrapeError("Das Google-Bewertungslabel widerspricht dem sichtbaren Wert.")
+        rated, counted = vr, vc
+
+    # Prefer two STRUCTURALLY distinct fields of the exact `.F7nice` summary.
+    # No numbers elsewhere on the page, in a review, or search snippets qualify.
+    parts = snapshot.get("summaryParts")
+    if parts is not None:
+        if not isinstance(parts, list) or len(parts) != 2:
+            raise ScrapeError("Google lieferte nicht genau zwei Felder der Gesamtbewertung.")
+        parsed_r = _exact_part_number(parts[0], parse_rating)
+        parsed_c = _exact_part_number(parts[1], parse_count)
+        if parsed_r is not None:
+            if rated is not None and rated != parsed_r:
+                raise ScrapeError("Sterne-Label und Sternfeld widersprechen sich.")
+            rated = parsed_r
+        if parsed_c is not None:
+            if counted is not None and counted != parsed_c:
+                raise ScrapeError("Bewertungslabel und Anzahlfeld widersprechen sich.")
+            counted = parsed_c
+
+    if rated is None or counted is None:
+        raise ScrapeError("Die beiden Google-Gesamtbewertungszahlen sind nicht eindeutig verfügbar.")
+    return rated, counted
+
+
 def parse_header_snapshot(
     snapshot: Mapping[str, Any], *, checked_at: datetime | None = None
 ) -> dict[str, Any]:
@@ -153,40 +236,10 @@ def parse_header_snapshot(
     if len(star_labels) + len(count_labels) != len(labels):
         raise ScrapeError("Die Bewertungsübersicht enthält unbekannte Zahlenlabels.")
 
-    visible = snapshot.get("summaryVisibleText")
-    visible_match = (
-        _VISIBLE_SUMMARY.fullmatch(_text(visible)) if visible is not None else None
-    )
-    visible_rating = visible_count = None
-    if visible_match:
-        try:
-            visible_rating = parse_rating(visible_match.group("rating"))
-            visible_count = parse_count(visible_match.group("count"))
-        except RatingDataError:
-            raise ScrapeError("Die sichtbaren Bewertungszahlen sind ungültig.") from None
-
-    try:
-        if len(labels) == 1:
-            # The second value must be available as the exactly scoped visible
-            # aggregate, and the remaining ARIA label must corroborate it.
-            if visible_match is None:
-                raise ScrapeError("Die zweite Bewertungszahl ist nicht eindeutig sichtbar.")
-            if star_labels and parse_rating(star_labels[0]) != visible_rating:
-                raise ScrapeError("Sterne aus Text und Barrierefreiheitslabel widersprechen sich.")
-            if count_labels and parse_count(count_labels[0]) != visible_count:
-                raise ScrapeError("Bewertungszahlen aus Text und Label widersprechen sich.")
-            rating_value, count_value = visible_rating, visible_count
-        else:
-            if len(star_labels) != 1 or len(count_labels) != 1:
-                raise ScrapeError("Google liefert keine eindeutigen zusammengefassten Bewertungszahlen.")
-            rating_value, count_value = parse_rating(star_labels[0]), parse_count(count_labels[0])
-            # If the visible summary has the canonical rating/count shape, it may
-            # not contradict either value. This also protects against stale DOM.
-            if visible_match and (rating_value, count_value) != (visible_rating, visible_count):
-                raise ScrapeError("Sichtbare Bewertungszahlen und Labels widersprechen sich.")
-
-    except RatingDataError:
-        raise ScrapeError("Google lieferte ungültige Bewertungszahlen.") from None
+    # Google sometimes supplies only one accessibility label even when both
+    # aggregate figures are present in distinct child spans. Read each of the
+    # two known fields from the unique summary; never scan the review list.
+    rating_value, count_value = _aggregate_values(snapshot, star_labels, count_labels)
 
     observed_at = checked_at if checked_at is not None else datetime.now(timezone.utc)
     if not isinstance(observed_at, datetime) or observed_at.tzinfo is None:
@@ -230,8 +283,25 @@ async def _assert_no_challenge(page: Any) -> None:
 
 def _diagnostic(stage: str, counts: Mapping[str, int]) -> str:
     """Diagnostics contain only structural counts; no page text or visitor data."""
-    keys = ('main', 'heading', 'summary', 'address', 'website', 'labels', 'reject')
+    keys = ('main', 'heading', 'summary', 'address', 'website', 'labels', 'parts', 'reject')
     return stage + ' (' + ', '.join(f'{key}={counts.get(key, 0)}' for key in keys) + ')'
+
+
+def _safe_summary_shape(visible: Any, parts: Any) -> str:
+    """Only log a redacted shape of the aggregate row, never page contents."""
+    def shape(value: Any) -> str:
+        if not isinstance(value, str):
+            return '?'
+        # Only numbers and punctuation used by the aggregate format survive.
+        text = _text(value)
+        return ''.join(ch if ch in '0123456789.,() ' else '*' for ch in text)[:70]
+    result = f"whole={shape(visible)}"
+    if isinstance(parts, list) and len(parts) == 2:
+        result += "; fields=" + '|'.join(
+            f"{shape(x.get('visibleText'))}/{shape(x.get('textContent'))}"
+            for x in parts if isinstance(x, Mapping)
+        )
+    return result
 
 
 async def _wait_for_header(page: Any) -> dict[str, Any]:
@@ -240,6 +310,7 @@ async def _wait_for_header(page: Any) -> dict[str, Any]:
     consent_clicked_at: float | None = None
     last_kind = 'loading'
     diagnostics: dict[str, int] = {}
+    last_summary_shape = 'none'
 
     while time.monotonic() < deadline:
         kind = _page_kind(page.url)
@@ -304,13 +375,19 @@ async def _wait_for_header(page: Any) -> dict[str, Any]:
             await asyncio.sleep(POLL_INTERVAL_SECONDS)
             continue
         visible_text = await summary.inner_text()
-        if label_count == 1 and not _VISIBLE_SUMMARY.fullmatch(_text(visible_text)):
-            # The second value has not loaded, or the layout changed again.
-            await asyncio.sleep(POLL_INTERVAL_SECONDS)
-            continue
-
-        # Only the unique business summary and identity fields leave the browser.
-        return {
+        children = summary.locator(":scope > span")
+        child_count = await children.count()
+        diagnostics["parts"] = child_count
+        parts = []
+        if child_count == 2:
+            for i in range(2):
+                child = children.nth(i)
+                parts.append({
+                    "visibleText": await child.inner_text(),
+                    "textContent": await child.text_content(),
+                })
+        last_summary_shape = _safe_summary_shape(visible_text, parts)
+        snapshot = {
             "pageUrl": page.url,
             "mainCount": main_count,
             "mainLabel": await main.get_attribute("aria-label"),
@@ -319,12 +396,29 @@ async def _wait_for_header(page: Any) -> dict[str, Any]:
             "website": await website.get_attribute("href"),
             "summaryLabels": [await labels.nth(i).get_attribute("aria-label") for i in range(label_count)],
             "summaryVisibleText": visible_text,
+            "summaryParts": parts if child_count == 2 else None,
             **counts,
         }
+        try:
+            # Waiting for the actual two aggregate values is more robust than
+            # waiting for a particular localized combined string.
+            parse_header_snapshot(snapshot)
+            return snapshot
+        except ScrapeError as exc:
+            # A half-loaded summary is transient; stop only on an explicit
+            # business identity mismatch or contradictory numbers.
+            message = str(exc)
+            if any(term in message.lower() for term in (
+                "widersprechen", "doppelte", "unbekannte", "ungültig",
+                "stimmt nicht", "nicht eindeutig geprüft", "nicht als 76437",
+            )):
+                raise
+            await asyncio.sleep(POLL_INTERVAL_SECONDS)
+            continue
 
     raise ScrapeError(
         "Google Maps lieferte keine vollständige Unternehmensübersicht; Diagnose: "
-        + _diagnostic(last_kind, diagnostics)
+        + _diagnostic(last_kind, diagnostics) + "; aggregate=" + last_summary_shape
     )
 
 

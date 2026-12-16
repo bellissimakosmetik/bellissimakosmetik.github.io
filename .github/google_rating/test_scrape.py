@@ -186,6 +186,83 @@ class HeaderExtractionTests(unittest.TestCase):
         with self.assertRaises(ScrapeError):
             self.parse(snapshot)
 
+    def test_structured_summary_recovers_a_single_aria_label_without_full_combined_text(self) -> None:
+        for aria in ("5,0 Sterne", "80 Rezensionen"):
+            for whole in ("5,0 80", "5,0", "(80)", "5,0 • (80)"):
+                with self.subTest(aria=aria, whole=whole):
+                    snap = header_snapshot()
+                    snap["summaryLabels"] = [aria]
+                    snap["summaryVisibleText"] = whole
+                    snap["summaryParts"] = [
+                        {"visibleText": "5,0", "textContent": "5,0"},
+                        {"visibleText": "(80)", "textContent": "(80)"},
+                    ]
+                    result = self.parse(snap)
+                    self.assertEqual((result["rating"], result["reviewCount"]), (5.0, 80))
+
+    def test_two_fields_allow_secondary_text_content_when_inner_text_is_empty(self) -> None:
+        snap = header_snapshot()
+        snap["summaryLabels"] = ["5,0 Sterne"]
+        snap["summaryVisibleText"] = "5,0"
+        snap["summaryParts"] = [
+            {"visibleText": "5,0", "textContent": "5,0"},
+            {"visibleText": "", "textContent": "(80)"},
+        ]
+        self.assertEqual(self.parse(snap)["reviewCount"], 80)
+        snap["summaryLabels"] = ["80 Rezensionen"]
+        snap["summaryParts"] = [
+            {"visibleText": "", "textContent": "5,0"},
+            {"visibleText": "(80)", "textContent": "(80)"},
+        ]
+        self.assertEqual(self.parse(snap)["rating"], 5.0)
+
+    def test_structured_numeric_part_can_be_localized(self) -> None:
+        snap = header_snapshot()
+        snap["summaryLabels"] = ["4.9 stars"]
+        snap["summaryVisibleText"] = "4.9 | 1,234"
+        snap["summaryParts"] = [
+            {"visibleText": "4.9", "textContent": "4.9"},
+            {"visibleText": "1,234", "textContent": "1,234"},
+        ]
+        result = self.parse(snap)
+        self.assertEqual((result["rating"], result["reviewCount"]), (4.9, 1234))
+
+    def test_structured_summary_ambiguity_is_never_published(self) -> None:
+        cases = [
+            ([{"visibleText": "5,0", "textContent": "5,0"}], "5,0 Sterne"),
+            ([{"visibleText": "5,0", "textContent": "5,0"},
+              {"visibleText": "(80)", "textContent": "(81)"}], "5,0 Sterne"),
+            ([{"visibleText": "5,0", "textContent": "5,0"},
+              {"visibleText": "(80)", "textContent": "(80)"}], "79 Rezensionen"),
+            ([{"visibleText": "4,9", "textContent": "4,9"},
+              {"visibleText": "(80)", "textContent": "(80)"}], "5,0 Sterne"),
+            ([{"visibleText": "5,0", "textContent": "5,0"},
+              {"visibleText": "", "textContent": ""}], "5,0 Sterne"),
+            ([{"visibleText": "5,0", "textContent": "5,0"},
+              {"visibleText": "(80)", "textContent": "(80)"},
+              {"visibleText": "(81)", "textContent": "(81)"}], "5,0 Sterne"),
+        ]
+        for parts, label in cases:
+            with self.subTest(parts=parts, label=label):
+                snap = header_snapshot()
+                snap["summaryLabels"] = [label]
+                snap["summaryVisibleText"] = "5,0 ..."
+                snap["summaryParts"] = parts
+                with self.assertRaises(ScrapeError):
+                    self.parse(snap)
+
+    def test_fallback_does_not_read_review_list(self) -> None:
+        snap = header_snapshot()
+        snap["summaryLabels"] = ["5,0 Sterne"]
+        snap["summaryVisibleText"] = "5,0"
+        snap["summaryParts"] = [
+            {"visibleText": "5,0", "textContent": "5,0"},
+            {"visibleText": "", "textContent": ""},
+        ]
+        snap["reviewLabels"] = ["80 Rezensionen"]
+        with self.assertRaises(ScrapeError):
+            self.parse(snap)
+
     def test_lower_valid_values_are_not_rejected_as_stale(self) -> None:
         snapshot = header_snapshot()
         snapshot["summaryLabels"] = ["4,9 Sterne", "78 Rezensionen"]
